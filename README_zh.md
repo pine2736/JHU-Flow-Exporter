@@ -6,9 +6,9 @@
   <a href="#快速开始">快速开始</a> · <a href="#它替你处理的事">它替你处理的事</a> · <a href="#文件结构">文件结构</a> · <a href="README.md">English</a>
 </p>
 
-<p align="center"><img src="docs/slices.png" width="840" alt="用本工具导出的各向同性湍流、大气边界层和槽道流切面"></p>
+<p align="center"><img src="docs/demo.gif" width="860" alt="导出过程中，各向同性湍流切面逐块填满"></p>
 
-<p align="center"><sub>用公开测试密钥导出的三个切面，每个 16 次请求。数据来源：Johns Hopkins Turbulence Databases。</sub></p>
+<p align="center"><sub>一次真实导出的回放（公开测试密钥）：共 16 次请求，实际用时约一分钟。</sub></p>
 
 [约翰斯·霍普金斯湍流数据库](https://turbulence.pha.jhu.edu/)（JHTDB）存有大量直接数值模拟和大涡模拟结果，体积大到无法整体下载。官方 Python 库每次只返回一块数据，而且限制大小。这个工具把它变成完整的导出流程：给出需要的范围，每个时间步得到一个检查过的文件，可直接用于训练模型或后处理。
 
@@ -27,6 +27,10 @@ python -m jhu_flow plot data/isotropic1024coarse_t0001.h5
 用公开的测试密钥即可直接运行，每次请求上限为 4096 个网格点。要导出更大的数据，请向 JHTDB [申请自己的密钥](https://turbulence.pha.jhu.edu/authtoken.aspx)，再用 `python -m jhu_flow login` 保存一次。密钥只存在本机用户目录下，仅本人可读，报错信息中也会自动抹去。也可以用环境变量 `JHTDB_TOKEN`。
 
 加 `--dry-run` 可以先看需要多少次请求；`--var velocity pressure` 同时导出多个变量；`--stride 4 4 4` 每隔 4 个点取一个。
+
+换个数据集，命令不变，网格和单位随数据集而定：
+
+<p align="center"><img src="docs/slices.png" width="840" alt="用本工具导出的各向同性湍流、大气边界层和槽道流切面"></p>
 
 ## 它替你处理的事
 

@@ -6,9 +6,9 @@
   <a href="#quick-start">Quick start</a> · <a href="#what-it-takes-care-of">What it takes care of</a> · <a href="#file-layout">File layout</a> · <a href="README_zh.md">中文</a>
 </p>
 
-<p align="center"><img src="docs/slices.png" width="840" alt="Planes of isotropic turbulence, the stable atmospheric boundary layer and channel flow, exported with this tool"></p>
+<p align="center"><img src="docs/demo.gif" width="860" alt="A plane of isotropic turbulence arriving piece by piece while the export runs"></p>
 
-<p align="center"><sub>Three planes exported with this tool through the public testing token, 16 requests each. Data: Johns Hopkins Turbulence Databases.</sub></p>
+<p align="center"><sub>One export with the public testing token, replayed from its own log: 16 requests, about a minute in real time.</sub></p>
 
 The [Johns Hopkins Turbulence Databases](https://turbulence.pha.jhu.edu/) (JHTDB) hold direct and large-eddy simulations far too large to download whole. The official Python client returns one cutout at a time, with a limit on its size. This tool turns that into an export: give the range you need, and get one checked file per time step, ready for training a model or for post-processing.
 
@@ -27,6 +27,10 @@ python -m jhu_flow plot data/isotropic1024coarse_t0001.h5
 This works at once with the public testing token, which allows 4,096 grid points per request. For larger exports, ask JHTDB for a [token of your own](https://turbulence.pha.jhu.edu/authtoken.aspx) and store it once with `python -m jhu_flow login`. It stays in your home folder, readable only by you, and is removed from error messages. The environment variable `JHTDB_TOKEN` works too.
 
 Add `--dry-run` to see the number of requests first, `--var velocity pressure` for several variables, and `--stride 4 4 4` to sample every fourth point.
+
+The same command works for other data sets, with their own grids and units:
+
+<p align="center"><img src="docs/slices.png" width="840" alt="Planes of isotropic turbulence, the stable atmospheric boundary layer and channel flow, exported with this tool"></p>
 
 ## What it takes care of
 

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jhu-flow-exporter"
+version = "2.0.0"
+description = "Export blocks of the Johns Hopkins Turbulence Databases to HDF5"
+requires-python = ">=3.10"
+dependencies = ["numpy", "h5py", "matplotlib", "requests", "givernylocal"]
+
+[project.scripts]
+jhu-flow = "jhu_flow.__main__:main"
+
+[tool.setuptools]
+packages = ["jhu_flow"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+markers = ["live: talks to the database"]
+addopts = "-m 'not live'"

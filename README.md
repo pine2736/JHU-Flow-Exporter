@@ -1,121 +1,64 @@
-# JHU-Flow-Exporter
+<h1 align="center">JHU Flow Exporter</h1>
 
-从 JHU 湍流数据库 (Johns Hopkins Turbulence Database) 批量导出 3D 流场数据的工具。
+<p align="center">Download blocks of the Johns Hopkins Turbulence Databases to HDF5, of any size, from one command</p>
 
-## 功能特点
+<p align="center">
+  <a href="#quick-start">Quick start</a> · <a href="#what-it-takes-care-of">What it takes care of</a> · <a href="#file-layout">File layout</a> · <a href="README_zh.md">中文</a>
+</p>
 
-- **按时间步导出**：每个时间步生成独立的 HDF5 文件，避免单文件过大
-- **断点续传**：自动检测已完成的时间步，支持中断后继续导出
-- **数据验证**：导出后自动验证数据完整性（检查 NaN、Inf 等）
-- **环境自适应**：自动检测本地/云端环境，加载对应的 JHU 库
-- **可视化工具**：内置 3D 流场快速可视化脚本
+<p align="center"><img src="docs/slices.png" width="840" alt="Planes of isotropic turbulence, the stable atmospheric boundary layer and channel flow, exported with this tool"></p>
 
-## 文件结构
+<p align="center"><sub>Three planes exported with this tool through the public testing token, 16 requests each. Data: Johns Hopkins Turbulence Databases.</sub></p>
 
+The [Johns Hopkins Turbulence Databases](https://turbulence.pha.jhu.edu/) (JHTDB) hold direct and large-eddy simulations far too large to download whole. The official Python client returns one cutout at a time, with a limit on its size. This tool turns that into an export: give the range you need, and get one checked file per time step, ready for training a model or for post-processing.
+
+## Quick start
+
+```bash
+pip install .
+
+python -m jhu_flow info channel                        # variables, grid size, time steps
+python -m jhu_flow export isotropic1024coarse \
+    --x 1 64 --y 1 64 --z 512 512 --t 1 2 -o data      # one HDF5 file per time step
+python -m jhu_flow check data/*.h5                     # gaps, bad values, coordinates
+python -m jhu_flow plot data/isotropic1024coarse_t0001.h5
 ```
-JHU-Flow-Exporter/
-├── export_config.py          # 配置文件（数据集、范围、输出路径）
-├── export_single_timestep.py # 单时间步导出程序
-├── export_controller.py      # 控制器（批量导出、断点续传）
-├── visualize_flow.py         # 3D 流场可视化
-└── data/                     # 默认输出目录
-```
 
-## 快速开始
+This works at once with the public testing token, which allows 4,096 grid points per request. For larger exports, ask JHTDB for a [token of your own](https://turbulence.pha.jhu.edu/authtoken.aspx) and store it once with `python -m jhu_flow login`. It stays in your home folder, readable only by you, and is removed from error messages. The environment variable `JHTDB_TOKEN` works too.
 
-### 1. 配置参数
+Add `--dry-run` to see the number of requests first, `--var velocity pressure` for several variables, and `--stride 4 4 4` to sample every fourth point.
 
-编辑 `export_config.py`：
+## What it takes care of
+
+- **Size limits.** A large range is split into requests that the server accepts, and the pieces are written straight into place. Memory holds one piece at a time. A plane fetched in one request and in four pieces is identical, bit for bit.
+- **Interruptions.** Each piece is recorded once it is on disk. Run the same command again and only the missing pieces are fetched. Dropped connections and server errors are retried with growing pauses; wrong requests stop at once with a clear message.
+- **Grids.** Coordinates come from the database, not from an assumed spacing. This keeps the stretched wall-normal grid of the channel and the staggered grid of the atmospheric boundary layer, where the vertical velocity sits half a cell above the horizontal ones.
+- **Checks.** `check` reports missing pieces, values that are not finite and coordinates out of order, and prints the mean and standard deviation of each component.
+
+**On SciServer.** Inside a SciServer container, the tool uses the preinstalled client `giverny`, which reads the files directly, and makes larger requests. The two clients share one interface; so far I have run this version only from a local computer.
+
+## File layout
+
+`isotropic1024coarse_t0001.h5` holds one group per variable:
+
+| Entry | Content |
+|---|---|
+| `velocity/data` | `float32`, order (*z*, *y*, *x*, component) |
+| `velocity/xcoor`, `ycoor`, `zcoor` | coordinates; `zcoor_uv` and `zcoor_w` on the staggered grid |
+| `velocity/done` | which pieces have been written |
+| file attributes | data set, time step, ranges and strides |
 
 ```python
-# JHU 数据库配置
-DATASET_TITLE: str = 'sabl2048high'    # 数据集名称
-AUTH_TOKEN: str = 'your-token-here'    # JHU 认证令牌
-
-# 空间范围
-X_RANGE: Tuple[int, int] = (1, 512)
-Y_RANGE: Tuple[int, int] = (1, 512)
-Z_RANGE: Tuple[int, int] = (1, 512)
-
-# 时间范围
-T_START: int = 1
-T_END: int = 10
-
-# 输出目录（绝对路径）
-OUTPUT_DIR: str = r'/path/to/output'
+import h5py
+with h5py.File("data/isotropic1024coarse_t0001.h5") as f:
+    u = f["velocity/data"][..., 0]      # (z, y, x)
+    x = f["velocity/xcoor"][:]
 ```
 
-### 2. 运行导出
+## Tests
 
-```bash
-# 查看导出计划（不执行）
-python export_controller.py --dry-run
+`python -m pytest` runs offline against a stand-in for the database: the split covers every point once, an interrupted export resumes, nothing is overwritten. `python -m pytest -m live` repeats the comparison above on the real server.
 
-# 开始导出
-python export_controller.py
+## Acknowledgements
 
-# 指定时间范围
-python export_controller.py --start 5 --end 10
-
-# 导出单个时间步
-python export_single_timestep.py --timestep 1
-```
-
-### 3. 可视化验证
-
-```bash
-# 可视化所有已导出的数据
-python visualize_flow.py
-
-# 可视化指定文件
-python visualize_flow.py --file data/sabl2048high_512x512x512_0001.h5
-
-# 3D 散点图模式
-python visualize_flow.py --mode 3d
-
-# 保存图片
-python visualize_flow.py --save
-```
-
-## 输出格式
-
-每个时间步生成一个 HDF5 文件，命名格式：
-
-```
-{数据集}_{nx}x{ny}x{nz}_{时间步:04d}.h5
-```
-
-例如：`sabl2048high_512x512x512_0001.h5`
-
-文件内容：
-- `velocity` - 速度场 (nx, ny, nz, 3)，float32
-- `pressure` - 压力场 (nx, ny, nz)，float32
-- `coordinates/x, y, z` - 坐标数组，float64
-- `timestep` - 时间步编号
-- `metadata/grid_shape` - 网格尺寸
-
-## 支持的数据集
-
-| 数据集 | 描述 | 网格 |
-|--------|------|------|
-| sabl2048high | 大气边界层湍流 | 2048³ |
-| isotropic1024coarse | 各向同性湍流 | 1024³ |
-| channel | 槽道湍流 | 2048×512×1536 |
-
-## 依赖
-
-- Python 3.8+
-- numpy
-- h5py
-- matplotlib（可视化）
-- giverny（云端）或 givernylocal（本地）
-
-## 环境说明
-
-程序会自动检测运行环境：
-- **云端 (JHU SciServer)**：使用 `giverny` 库
-- **本地**：使用 `givernylocal` 库
-
-## License
-
-MIT
+Data and access come from the [Johns Hopkins Turbulence Databases](https://turbulence.pha.jhu.edu/) and their client [giverny](https://github.com/sciserver/giverny). If you use the data, please cite them as described [on their site](https://turbulence.pha.jhu.edu/citing.aspx). Released under the [MIT License](LICENSE).

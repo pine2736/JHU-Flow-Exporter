@@ -6,9 +6,9 @@
   <a href="#快速开始">快速开始</a> · <a href="#它替你处理的事">它替你处理的事</a> · <a href="#文件结构">文件结构</a> · <a href="README.md">English</a>
 </p>
 
-<p align="center"><img src="docs/demo.gif" width="860" alt="导出过程中，各向同性湍流切面逐块填满"></p>
+<p align="center"><img src="docs/demo.gif" width="860" alt="各向同性湍流立方体逐块下载，涡管随之长出"></p>
 
-<p align="center"><sub>一次真实导出的回放（公开测试密钥）：共 16 次请求，实际用时约一分钟。</sub></p>
+<p align="center"><sub>一次真实导出的回放（公开测试密钥）：共 256 次请求，实际用时约九分钟。图中涡管由下载好的速度场另外画出（<i>Q</i> 判据，按速度大小着色）。</sub></p>
 
 [约翰斯·霍普金斯湍流数据库](https://turbulence.pha.jhu.edu/)（JHTDB）存有大量直接数值模拟和大涡模拟结果，体积大到无法整体下载。官方 Python 库每次只返回一块数据，而且限制大小。这个工具把它变成完整的导出流程：给出需要的范围，每个时间步得到一个检查过的文件，可直接用于训练模型或后处理。
 

@@ -6,9 +6,9 @@
   <a href="#quick-start">Quick start</a> · <a href="#what-it-takes-care-of">What it takes care of</a> · <a href="#file-layout">File layout</a> · <a href="README_zh.md">中文</a>
 </p>
 
-<p align="center"><img src="docs/demo.gif" width="860" alt="A plane of isotropic turbulence arriving piece by piece while the export runs"></p>
+<p align="center"><img src="docs/demo.gif" width="860" alt="A cube of isotropic turbulence arriving block by block: vortex tubes grow as the export runs"></p>
 
-<p align="center"><sub>One export with the public testing token, replayed from its own log: 16 requests, about a minute in real time.</sub></p>
+<p align="center"><sub>A real export with the public testing token, replayed: 256 requests in about nine minutes. The vortex tubes (<i>Q</i>-criterion, coloured by speed) were drawn afterwards from the downloaded velocity.</sub></p>
 
 The [Johns Hopkins Turbulence Databases](https://turbulence.pha.jhu.edu/) (JHTDB) hold direct and large-eddy simulations far too large to download whole. The official Python client returns one cutout at a time, with a limit on its size. This tool turns that into an export: give the range you need, and get one checked file per time step, ready for training a model or for post-processing.
 

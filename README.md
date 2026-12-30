@@ -6,9 +6,9 @@
   <a href="#quick-start">Quick start</a> · <a href="#what-it-takes-care-of">What it takes care of</a> · <a href="#file-layout">File layout</a> · <a href="README_zh.md">中文</a>
 </p>
 
-<p align="center"><img src="docs/demo.gif" width="860" alt="A cube of isotropic turbulence arriving block by block: vortex tubes grow as the export runs"></p>
+<p align="center"><img src="docs/demo.gif" width="800" alt="A plane of isotropic turbulence arriving piece by piece: speed on the left, vorticity on the right"></p>
 
-<p align="center"><sub>A real export with the public testing token, replayed: 256 requests in about nine minutes. The vortex tubes (<i>Q</i>-criterion, coloured by speed) were drawn afterwards from the downloaded velocity.</sub></p>
+<p align="center"><sub>A 512 × 512 plane of isotropic turbulence, exported in 64 requests with the public testing token. The export took under three minutes and is replayed here; the vorticity is computed from the downloaded velocity.</sub></p>
 
 The [Johns Hopkins Turbulence Databases](https://turbulence.pha.jhu.edu/) (JHTDB) hold direct and large-eddy simulations far too large to download whole. The official Python client returns one cutout at a time, with a limit on its size. This tool turns that into an export: give the range you need, and get one checked file per time step, ready for training a model or for post-processing.
 
@@ -39,7 +39,7 @@ The same command works for other data sets, with their own grids and units:
 - **Grids.** Coordinates come from the database, not from an assumed spacing. This keeps the stretched wall-normal grid of the channel and the staggered grid of the atmospheric boundary layer, where the vertical velocity sits half a cell above the horizontal ones.
 - **Checks.** `check` reports missing pieces, values that are not finite and coordinates out of order, and prints the mean and standard deviation of each component.
 
-**On SciServer.** Inside a SciServer container, the tool uses the preinstalled client `giverny`, which reads the files directly, and makes larger requests. The two clients share one interface; so far I have run this version only from a local computer.
+**On SciServer.** Inside a SciServer container, the tool uses the preinstalled client `giverny`, which reads the files directly, and makes larger requests. The two clients share one interface; this version has so far been run only from a local computer.
 
 ## File layout
 
